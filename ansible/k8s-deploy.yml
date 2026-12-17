@@ -27,6 +27,7 @@
     - name: Apply manifests
       kubernetes.core.k8s:
         kubeconfig: "{{ kubeconfig }}"
+        namespace: default
         state: present
         src: "{{ manifest_dir }}/{{ item }}"
       loop: [pod.yaml, deployment.yaml, service.yaml]
