@@ -1,0 +1,63 @@
+# Task 4: Ansible builds the Docker image on the Docker host, pushes it to the
+# registry (consumed by Kubernetes) and (re)creates the application container.
+- name: Build image and run container on the Docker host
+  hosts: dockerhost
+  become: true
+  vars:
+    app_name: xyz-app
+    registry: registry.local:5000
+    image_tag: latest
+    container_name: xyz-app-ansible
+    host_port: 8082
+    build_dir: /home/ubuntu/jenkins/workspace/03-package
+  tasks:
+    - name: Check that the WAR file exists in the build directory
+      ansible.builtin.stat:
+        path: "{{ build_dir }}/target/xyz-abc-app.war"
+      register: war
+    - name: Fail early if the WAR was not built
+      ansible.builtin.fail:
+        msg: "WAR not found in {{ build_dir }}/target - run the package job first"
+      when: not war.stat.exists
+
+    - name: Build the image from the Dockerfile and push it to the registry
+      community.docker.docker_image:
+        name: "{{ registry }}/{{ app_name }}"
+        tag: "{{ image_tag }}"
+        source: build
+        build:
+          path: "{{ build_dir }}"
+          pull: false
+        push: true
+        force_source: true
+
+    - name: Also tag and push as latest
+      community.docker.docker_image:
+        name: "{{ registry }}/{{ app_name }}:{{ image_tag }}"
+        repository: "{{ registry }}/{{ app_name }}:latest"
+        source: local
+        push: true
+        force_tag: true
+
+    - name: Run the application container
+      community.docker.docker_container:
+        name: "{{ container_name }}"
+        image: "{{ registry }}/{{ app_name }}:{{ image_tag }}"
+        state: started
+        recreate: true
+        restart_policy: always
+        published_ports:
+          - "{{ host_port }}:8080"
+
+    - name: Wait for Tomcat to answer
+      ansible.builtin.uri:
+        url: "http://localhost:{{ host_port }}/health"
+        return_content: true
+      register: health
+      until: health.status == 200
+      retries: 30
+      delay: 3
+
+    - name: Show result
+      ansible.builtin.debug:
+        msg: "Container {{ container_name }} is up on port {{ host_port }} using {{ registry }}/{{ app_name }}:{{ image_tag }}"

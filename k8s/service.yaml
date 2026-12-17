@@ -1,0 +1,13 @@
+# Service manifest: exposes the deployment on NodePort 30080 (Task 4a)
+apiVersion: v1
+kind: Service
+metadata:
+  name: xyz-app-service
+spec:
+  type: NodePort
+  selector:
+    app: xyz-app
+  ports:
+    - port: 80
+      targetPort: 8080
+      nodePort: 30080

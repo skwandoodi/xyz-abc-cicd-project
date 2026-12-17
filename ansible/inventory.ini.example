@@ -1,0 +1,10 @@
+# Written to /etc/ansible/project-inventory.ini by infra/setup.sh
+[dockerhost]
+docker-agent ansible_host=<DOCKER_AGENT_PRIVATE_IP>
+
+[k8s]
+k8s-node ansible_host=<K8S_NODE_PRIVATE_IP>
+
+[all:vars]
+ansible_user=ubuntu
+ansible_ssh_private_key_file=/var/lib/jenkins/.ssh/id_rsa

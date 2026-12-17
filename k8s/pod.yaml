@@ -1,0 +1,17 @@
+# Standalone pod manifest (Task 4a)
+apiVersion: v1
+kind: Pod
+metadata:
+  name: xyz-app-pod
+  labels:
+    app: xyz-app-standalone
+spec:
+  containers:
+    - name: xyz-app
+      image: registry.local:5000/xyz-app:latest
+      imagePullPolicy: Always
+      ports:
+        - containerPort: 8080
+      resources:
+        requests: { cpu: 100m, memory: 256Mi }
+        limits: { cpu: 500m, memory: 512Mi }

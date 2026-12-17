@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: project
+    folder: XYZ-ABC
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards
